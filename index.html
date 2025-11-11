@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Absen & Tugas Digital - SMAN 1 DRAMAGA</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary-color-start: #8EC5FC;
+            --primary-color-end: #E0C3FC;
+            --primary-gradient: linear-gradient(62deg, var(--primary-color-start) 0%, var(--primary-color-end) 100%);
+            --secondary-color: #6c757d; 
+            --success-color: #28a745;
+            --info-color: #17a2b8; 
+            --warning-color: #ffc107; 
+            --danger-color: #dc3545;
+            --light-color: #f8f9fa; 
+            --dark-color: #343a40; 
+            --bg-color: #f8f9fe;
+            --font-family: 'Poppins', sans-serif; 
+            --border-radius: 0.8rem;
+            --box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            --box-shadow-hover: 0 8px 30px rgba(0,0,0,0.1);
+        }
+        body { 
+            font-family: var(--font-family); 
+            background-color: var(--bg-color); 
+            color: var(--dark-color); 
+            margin: 0; 
+            padding: 20px; 
+            -webkit-font-smoothing: antialiased; 
+            transition: background-color 0.3s;
+        }
+        .login-page { 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            z-index: 1000; 
+            padding: 20px; 
+            box-sizing: border-box; 
+        }
+        .login-box { 
+            background: white; 
+            padding: 2.5rem 3rem; 
+            border-radius: 1.2rem; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            text-align: center; 
+            width: 100%; 
+            max-width: 400px; 
+            animation: fadeIn 0.5s ease-in-out; 
+            border-top: 5px solid;
+            border-image-slice: 1;
+            border-image-source: var(--primary-gradient);
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .login-box h1 {
+            background: -webkit-linear-gradient(62deg, var(--primary-color-start), var(--primary-color-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .login-form input { 
+            width: 100%; 
+            padding: 14px 18px; 
+            margin-bottom: 1rem; 
+            border-radius: var(--border-radius); 
+            border: 1px solid #ddd; 
+            background-color: #f9fafb;
+            box-sizing: border-box; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        .login-form input:focus {
+            border-color: var(--primary-color-start);
+            box-shadow: 0 0 0 3px rgba(142, 197, 252, 0.3);
+            outline: none;
+        }
+        .login-btn { 
+            display: block; 
+            width: 100%; 
+            padding: 15px; 
+            margin-top: 1rem; 
+            border: none; 
+            border-radius: var(--border-radius); 
+            font-size: 1rem; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: all 0.3s ease; 
+            background: var(--primary-gradient); 
+            color: white; 
+        }
+        .login-btn:hover { 
+            transform: translateY(-3px); 
+            box-shadow: var(--box-shadow-hover); 
+        }
+        .login-role-selector { display: flex; justify-content: space-around; margin-bottom: 1.5rem; background-color: #f0f2f5; border-radius: 50px; padding: 5px; }
+        .role-btn { flex: 1; padding: 10px; border: none; background: transparent; cursor: pointer; font-weight: 600; border-radius: 50px; transition: all 0.3s ease; color: #555; }
+        .role-btn.active { background: white; color: var(--dark-color); box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .container { max-width: 1200px; margin: auto; background: #fff; padding: 2.5rem; border-radius: var(--border-radius); box-shadow: var(--box-shadow); }
+        .app-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            border-bottom: 1px solid #eee; 
+            padding-bottom: 1.5rem; 
+            margin-bottom: 1.5rem; 
+            flex-wrap: wrap; 
+        }
+        .school-info h1 { 
+            background: -webkit-linear-gradient(62deg, var(--primary-color-start), var(--primary-color-end));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 0; font-size: 2.2rem; font-weight: 700; 
+        }
+        .user-info { text-align: right; }
+        .user-info p { margin: 4px 0; font-weight: 500; }
+        .btn-logout { 
+            background-color: transparent; 
+            color: var(--danger-color); 
+            padding: 8px 15px; 
+            border: 1px solid var(--danger-color); 
+            border-radius: 50px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            margin-top: 10px; 
+            transition: all 0.2s ease; 
+            display: flex; 
+            align-items: center; 
+            gap: 8px; 
+        }
+        .btn-logout:hover { background-color: var(--danger-color); color: white; }
+        .tabs { display: flex; flex-wrap: wrap; border-bottom: 1px solid #dee2e6; margin-bottom: 1.5rem; }
+        .tab-button { padding: 12px 22px; cursor: pointer; border: none; background-color: transparent; font-size: 1rem; font-weight: 600; color: var(--secondary-color); border-bottom: 3px solid transparent; transition: all 0.3s ease; margin-bottom: -1px; }
+        .tab-button.active { color: var(--primary-color-start); border-bottom-color: var(--primary-color-start); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s; }
+        .controls { display: flex; gap: 1.5rem; margin-bottom: 1.5rem; align-items: center; flex-wrap: wrap; background-color: var(--light-color); padding: 1.2rem; border-radius: var(--border-radius); border: 1px solid #eee; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.9rem; }
+        th, td { border: 1px solid #dee2e6; padding: 12px 15px; text-align: left; vertical-align: middle; }
+        th { background: var(--primary-gradient); color: white; text-align: center; font-weight: 600; }
+        .photo-proof { width: 45px; height: 45px; object-fit: cover; border-radius: 50%; cursor: pointer; border: 2px solid white; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .dashboard-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+        }
+        .main-content, .side-content {
+            flex-grow: 1;
+        }
+        .main-content {
+            flex-basis: 65%;
+            min-width: 400px;
+        }
+        .side-content {
+            flex-basis: 30%;
+            min-width: 300px;
+        }
+        .schedule-grid, .task-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+        @media (min-width: 768px) {
+            .schedule-grid {
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            }
+        }
+        .schedule-card, .task-card { 
+            background-color: white; 
+            border-radius: var(--border-radius); 
+            box-shadow: var(--box-shadow); 
+            border-top: 5px solid;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .schedule-card:hover, .task-card:hover { transform: translateY(-5px); box-shadow: var(--box-shadow-hover); }
+        .card-content { padding: 1.5rem; }
+        .schedule-card h3, .task-card h3 { margin: 0 0 0.5rem 0; font-size: 1.2rem; }
+        .schedule-card p, .task-card p { margin: 0.25rem 0; color: #555; }
+        .modal { backdrop-filter: blur(5px); }
+        .modal-content { border-top: 5px solid; border-image-slice: 1; border-image-source: var(--primary-gradient); box-shadow: 0 10px 40px rgba(0,0,0,0.15); }
+        .badge { cursor: pointer; }
+        .management-section button { background: var(--primary-gradient); color: white; border: none; padding: 8px 15px; border-radius: var(--border-radius); cursor: pointer; transition: all 0.3s ease; }
+        .management-section button:hover { transform: translateY(-2px); box-shadow: var(--box-shadow); }
+        h2 {
+            font-weight: 600;
+            color: var(--dark-color);
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eee;
+            margin-bottom: 1.5rem;
+        }
+        .btn-task { background: var(--primary-gradient); }
+        .btn-task.submitted { background: var(--success-color); }
+        .daily-attendance-card {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 1.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-page" class="login-page">
+    <div class="login-box">
+        <h1>Absen & Tugas Digital</h1>
+        <p>SMAN 1 DRAMAGA</p>
+        <div class="login-role-selector">
+            <button id="role-siswa" class="role-btn active" onclick="switchRole('Siswa')">Siswa</button>
+            <button id="role-guru" class="role-btn" onclick="switchRole('Guru')">Guru</button>
+            <button id="role-admin" class="role-btn" onclick="switchRole('Admin')">Admin</button>
+        </div>
+        <form id="login-form" class="login-form" onsubmit="handleLogin(event)">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <div id="login-error" style="color:red; margin-bottom:1rem; display:none;">Username atau password salah!</div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+    </div>
+</div>
+
+<div id="admin-dashboard" class="dashboard" style="display: none;"></div>
+<div id="teacher-dashboard" class="dashboard" style="display: none;"></div>
+
+<div id="student-dashboard" class="dashboard" style="display: none;">
+    <div class="container">
+        <header class="app-header">
+            <div class="school-info"><h1>Dashboard Siswa</h1></div>
+            <div class="user-info"><p id="student-name-display"></p><button class="btn-logout" onclick="logout()">Logout</button></div>
+        </header>
+        <div id="motivational-quote-display"></div>
+        <div id="student-announcement-display" style="display: none;"></div>
+        
+        <div id="student-daily-attendance-card" class="daily-attendance-card"></div>
+
+        <div class="dashboard-grid">
+            <div class="main-content">
+                <h2>Absensi Mata Pelajaran</h2>
+                <div id="student-schedule-grid" class="schedule-grid"></div>
+            </div>
+            <div class="side-content">
+                <h2>Daftar Tugas</h2>
+                <div id="student-tasks-grid" class="task-grid"></div>
+            </div>
+        </div>
+
+        <div class="badge-section">
+            <h2>Lencana Prestasiku</h2>
+            <div id="badge-grid" class="badge-grid"></div>
+        </div>
+    </div>
+</div>
+
+<div id="attendance-modal" class="modal"></div>
+<div id="photo-viewer-modal" class="modal"></div>
+<div id="user-modal" class="modal"></div>
+<div id="submission-modal" class="modal"></div>
+<div id="submissions-viewer-modal" class="modal"></div>
+<div id="badge-popup-container"></div>
+
+
+<script>
+// --- KONFIGURASI SUPABASE ---
+const SUPABASE_URL = 'https://wgawzgdtbdiuxhpzvrag.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndnYXd6Z2R0YmRpdXhocHp2cmFnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjI3MzQ3NTAsImV4cCI6MjA3ODMxMDc1MH0.6NMU8AFBNyK_ZCmcLCwwRVXvuIIr5OEM60XzOhRxDJU';
+const { createClient } = supabase;
+let db; // Dideklarasikan di sini, diinisialisasi di dalam init()
+
+// --- DATABASE STATIS (JADWAL & KONTEN) ---
+let activeRole = 'Siswa';
+let currentUser = null;
+let appData = { students: {}, teachers: [], admins: [] }; // Akan diisi dari Supabase
+let rekapChartInstance = null;
+let attendancePayload = {};
+
+const schedule = {
+    'XII-E': [ { time: '07:00 - 08:30', subject: 'Fisika', teacher: 'Pak Andi' }, { time: '08:30 - 10:00', subject: 'Mtk', teacher: 'Bu Retno' }, { time: '10:30 - 12:00', subject: 'Biologi', teacher: 'Bu Susi' }, { time: '13:00 - 14:30', subject: 'Agama', teacher: 'Pak Budi' },],
+    'X-A': [ { time: '07:00 - 08:30', subject: 'B Inggris', teacher: 'Bu Susi' }, { time: '08:30 - 10:00', subject: 'Sejarah', teacher: 'Pak Andi' }, { time: '10:30 - 12:00', subject: 'P5', teacher: 'Dodi Darmanto' }, { time: '13:00 - 14:30', subject: 'PJOK', teacher: 'Dodi Darmanto' },],
+    'XI-B': [ { time: '07:00 - 08:30', subject: 'Geografi', teacher: 'Pak Andi' }, { time: '08:30 - 10:00', subject: 'Pkn', teacher: 'Pak Budi' }, { time: '10:30 - 12:00', subject: 'Seni Budaya', teacher: 'Bu Susi' }, { time: '13:00 - 14:30', subject: 'B Sunda', teacher: 'Bu Retno' },]
+};
+
+const motivationalQuotes = [ "Pendidikan adalah senjata paling ampuh yang bisa kamu gunakan untuk mengubah dunia. Semangat!", "Jangan takut salah, karena dari kesalahan kita belajar. Maju terus!", "Hari ini adalah kesempatan untuk jadi lebih baik dari kemarin. Kamu pasti bisa!", "Belajar itu seperti mendayung ke hulu; jika tidak maju, berarti mundur.", "Semangat belajarnya, biar bisa jadi kebanggaan orang tua... dan biar cepat istarahat juga hehe." ];
+const badges = { 'PAHLAWAN_PAGI': { icon: '☀️', title: 'Pahlawan Pagi', description: 'Absen hadir tepat waktu 5 hari berturut-turut.' }, 'RAJIN_PANGKAL_PANDAI': { icon: '🏅', title: 'Rajin Pangkal Pandai', description: 'Menyelesaikan absensi semua pelajaran dalam sehari.' }, 'SI_PALING_GERCEP': { icon: '🚀', title: 'Si Paling Gercep', description: 'Menjadi yang pertama absen di suatu pelajaran.' } };
+const subjectColors = { 'fisika': '#0dcaf0', 'mtk': '#667eea', 'biologi': '#20c997', 'agama': '#198754', 'b inggris': '#d63384', 'sejarah': '#6c757d', 'p5': '#ffc107', 'pjok': '#dc3545', 'geografi': '#fd7e14', 'pkn': '#6f42c1', 'seni budaya': '#fd7e14', 'b sunda': '#d63384', 'default': '#6c757d' };
+
+function getSubjectColor(subjectName) {
+    const key = subjectName.toLowerCase().replace(/\s+/g, ' ');
+    return subjectColors[key] || subjectColors[key.split(' ')[0]] || subjectColors.default;
+}
+
+// --- FUNGSI INIT & SETUP ---
+async function init() {
+    if (SUPABASE_URL === 'GANTI_DENGAN_URL_SUPABASE_ANDA' || SUPABASE_ANON_KEY.includes('GANTI')) {
+        alert('Kesalahan Konfigurasi: Silakan isi SUPABASE_URL dan SUPABASE_ANON_KEY di dalam kode file HTML.');
+        return;
+    }
+    
+    db = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    
+    // Ambil semua data pengguna dari Supabase
+    const { data: profiles, error } = await db.from('profiles').select('*');
+    if (error) { console.error('Error fetching profiles:', error); return; }
+
+    appData.students = {};
+    appData.teachers = [];
+    appData.admins = [];
+    profiles.forEach(p => {
+        if (p.role === 'Siswa') {
+            if (!appData.students[p.class_name]) appData.students[p.class_name] = [];
+            appData.students[p.class_name].push(p);
+        } else if (p.role === 'Guru') {
+            appData.teachers.push(p);
+        } else if (p.role === 'Admin') {
+            appData.admins.push(p);
+        }
+    });
+
+    document.querySelectorAll('.dashboard').forEach(d => d.style.display = 'none');
+    document.getElementById('login-page').style.display = 'flex';
+    setupHTMLContent();
+}
+
+async function handleLogin(event) {
+    event.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+    const errorDiv = document.getElementById('login-error');
+    
+    const { data, error } = await db.from('profiles')
+        .select('*')
+        .eq('username', username)
+        .eq('password', password)
+        .eq('role', activeRole)
+        .single();
+
+    if (data) {
+        currentUser = data;
+        if(currentUser.role === 'Siswa') currentUser.kelas = currentUser.class_name;
+        
+        document.getElementById('login-page').style.display = 'none';
+        if (currentUser.role === 'Admin') renderAdminDashboard();
+        else if (currentUser.role === 'Guru') renderTeacherDashboard();
+        else if (currentUser.role === 'Siswa') renderStudentDashboard();
+        errorDiv.style.display = 'none';
+    } else {
+        errorDiv.style.display = 'block';
+    }
+}
+
+function logout() {
+    currentUser = null;
+    document.querySelectorAll('.dashboard').forEach(d => d.style.display = 'none');
+    document.getElementById('login-page').style.display = 'flex';
+    document.getElementById('login-form').reset();
+}
+
+// --- FUNGSI RENDER DASHBOARD ---
+async function renderStudentDashboard() {
+    document.getElementById('student-dashboard').style.display = 'block';
+    document.getElementById('student-name-display').innerText = `Selamat Datang, ${currentUser.name} (Kelas ${currentUser.kelas})`;
+    
+    const quote = motivationalQuotes[Math.floor(Math.random() * motivationalQuotes.length)];
+    document.getElementById('motivational-quote-display').innerHTML = `<div class="motivational-quote"><p>"${quote}"</p></div>`;
+
+    await renderStudentDailyAttendance();
+    await renderStudentSchedule();
+    await renderStudentBadges();
+    await renderStudentTasks();
+}
+
+async function renderAdminDashboard() {
+    document.getElementById('admin-dashboard').style.display = 'block';
+    const adminNameDisplay = document.getElementById('admin-name-display');
+    if (adminNameDisplay) adminNameDisplay.innerText = `Selamat Datang, ${currentUser.name}`;
+    
+    document.getElementById('admin-tanggal-select').value = getTodayDate();
+    document.getElementById('admin-guru-tanggal-select').value = getTodayDate();
+    document.getElementById('rekap-tanggal-select').value = getTodayDate();
+    document.getElementById('admin-harian-siswa-tanggal-select').value = getTodayDate();
+
+    await populateAdminFilters();
+    await renderAdminSiswaTable();
+    await populateAdminRekapFilter();
+    await renderRekapChart();
+    await populateUserManagementTable();
+    await renderAdminSiswaHarianTable();
+
+    document.getElementById('admin-kelas-select').onchange = renderAdminSiswaTable;
+    document.getElementById('admin-tanggal-select').onchange = renderAdminSiswaTable;
+    document.getElementById('admin-pelajaran-select').onchange = renderAdminSiswaTable;
+    document.getElementById('admin-guru-tanggal-select').onchange = renderAdminGuruTable;
+    document.getElementById('admin-harian-siswa-tanggal-select').onchange = renderAdminSiswaHarianTable;
+    document.getElementById('admin-harian-siswa-kelas-select').onchange = renderAdminSiswaHarianTable;
+}
+
+async function renderTeacherDashboard() {
+    document.getElementById('teacher-dashboard').style.display = 'block';
+    document.getElementById('teacher-name-display').innerText = `Selamat Datang, ${currentUser.name}`;
+    document.getElementById('teacher-current-date').innerText = new Date().toLocaleDateString('id-ID');
+    
+    await renderTeacherDailyAttendance();
+    await populateTeacherFilters();
+    await renderTeacherSiswaTable();
+    await populateTaskClassFilter();
+    await renderTeacherTasks();
+
+    document.getElementById('teacher-kelas-select').onchange = populateTeacherFilters;
+    document.getElementById('teacher-pelajaran-select').onchange = renderTeacherSiswaTable;
+}
+
+// --- FUNGSI ABSENSI ---
+async function renderStudentDailyAttendance() {
+    const card = document.getElementById('student-daily-attendance-card');
+    const { data, error } = await db.from('attendance_daily_student')
+        .select('*')
+        .eq('student_id', currentUser.user_id)
+        .eq('date', getTodayDate())
+        .single();
+    
+    const myAttendance = data;
+    let content = '<h3>Absensi Harian</h3>';
+    let buttonHTML = '';
+
+    if (!myAttendance) {
+        buttonHTML = `<button class="login-btn" onclick="openAttendanceModal('Harian-Siswa-Masuk')">Absen Masuk</button>`;
+        content += `<p>Anda belum melakukan absensi masuk hari ini.</p>`;
+    } else if (myAttendance && !myAttendance.check_out_time) {
+        buttonHTML = `<button class="login-btn" style="background: linear-gradient(62deg, #fd7e14, #dc3545);" onclick="openAttendanceModal('Harian-Siswa-Pulang')">Absen Pulang</button>`;
+        content += `<p>✅ Absen Masuk: <strong>${new Date(myAttendance.check_in_time).toLocaleTimeString('id-ID')}</strong></p><p>Jangan lupa absen pulang nanti!</p>`;
+    } else {
+        buttonHTML = `<button class="login-btn" style="background: var(--success-color);" disabled>Selesai</button>`;
+        content += `<p>✅ Absen Masuk: <strong>${new Date(myAttendance.check_in_time).toLocaleTimeString('id-ID')}</strong></p><p>✅ Absen Pulang: <strong>${new Date(myAttendance.check_out_time).toLocaleTimeString('id-ID')}</strong></p>`;
+    }
+    card.innerHTML = content + buttonHTML;
+}
+
+async function submitAttendance() {
+    const status = document.getElementById('modal-status').value;
+    const keterangan = document.getElementById('modal-keterangan').value;
+    const photoFile = document.getElementById('modal-photo').files[0];
+    
+    const handleSubmission = async (photoBase64 = null) => {
+        const today = getTodayDate();
+        if (attendancePayload.role === 'Pelajaran') {
+            await db.from('attendance_lesson').delete().match({ student_id: currentUser.user_id, subject: attendancePayload.subject, date: today });
+            const { error } = await db.from('attendance_lesson').insert({
+                student_id: currentUser.user_id, subject: attendancePayload.subject, status, keterangan, photo: photoBase64, date: today
+            });
+            if (!error) {
+                renderStudentDashboard();
+                checkAndAwardBadges(currentUser.user_id, currentUser.kelas, attendancePayload.subject);
+            }
+        } else if (attendancePayload.role.startsWith('Guru')) {
+            const now = new Date();
+            const { data } = await db.from('attendance_daily_teacher').select('id').eq('teacher_id', currentUser.user_id).eq('date', today).single();
+            if (status === 'Hadir-Masuk') {
+                if (data) await db.from('attendance_daily_teacher').update({ check_in_time: now, photo: photoBase64, status: 'Hadir' }).eq('id', data.id);
+                else await db.from('attendance_daily_teacher').insert({ teacher_id: currentUser.user_id, check_in_time: now, photo: photoBase64, status: 'Hadir', date: today });
+            } else if (status === 'Hadir-Pulang') {
+                if (data) await db.from('attendance_daily_teacher').update({ check_out_time: now }).eq('id', data.id);
+            }
+            renderTeacherDailyAttendance();
+        } else if (attendancePayload.role === 'Harian-Siswa-Masuk') {
+            await db.from('attendance_daily_student').insert({ student_id: currentUser.user_id, class_name: currentUser.kelas, check_in_time: new Date(), check_in_photo: photoBase64, date: today });
+            renderStudentDailyAttendance();
+        } else if (attendancePayload.role === 'Harian-Siswa-Pulang') {
+            await db.from('attendance_daily_student').update({ check_out_time: new Date() }).match({ student_id: currentUser.user_id, date: today });
+            renderStudentDailyAttendance();
+        }
+        closeModal();
+    };
+
+    if (photoFile) {
+        const reader = new FileReader();
+        reader.onloadend = () => handleSubmission(reader.result);
+        reader.readAsDataURL(photoFile);
+    } else {
+        handleSubmission();
+    }
+}
+
+
+async function renderStudentSchedule() {
+    const grid = document.getElementById('student-schedule-grid');
+    grid.innerHTML = '';
+    const todaySchedule = schedule[currentUser.kelas] || [];
+    if (todaySchedule.length === 0) { grid.innerHTML = '<p>Tidak ada jadwal pelajaran hari ini.</p>'; return; }
+    
+    const { data: attendanceData, error } = await db.from('attendance_lesson')
+        .select('*').eq('student_id', currentUser.user_id).eq('date', getTodayDate());
+
+    todaySchedule.forEach(subject => {
+        const studentAttendance = attendanceData.find(a => a.subject === subject.subject);
+        const card = document.createElement('div');
+        card.className = `schedule-card`;
+        card.style.borderColor = getSubjectColor(subject.subject);
+        
+        let statusHTML = `<button class="btn-absen login-btn" onclick="openAttendanceModal('Pelajaran', '${subject.subject}')">Absen Sekarang</button>`;
+        if (studentAttendance) {
+            statusHTML = `<button class="btn-absen" style="background: var(--success-color);" disabled>✔ ${studentAttendance.status}</button>`;
+        }
+        card.innerHTML = `<div class="card-content"><h3>${subject.subject}</h3><p><strong>Waktu:</strong> ${subject.time}</p><p><strong>Guru:</strong> ${subject.teacher}</p>${statusHTML}</div>`;
+        grid.appendChild(card);
+    });
+}
+
+async function renderStudentBadges() {
+    const { data, error } = await db.from('profiles').select('achievements').eq('user_id', currentUser.user_id).single();
+    if(data) currentUser.achievements = data.achievements || [];
+    
+    const badgeGrid = document.getElementById('badge-grid');
+    badgeGrid.innerHTML = '';
+    const myBadges = currentUser.achievements || [];
+    for (const badgeKey in badges) {
+        const badgeInfo = badges[badgeKey];
+        const isEarned = myBadges.includes(badgeKey);
+        const badgeElement = document.createElement('div');
+        badgeElement.className = `badge ${isEarned ? 'earned' : ''}`;
+        badgeElement.title = `${badgeInfo.title}\n${badgeInfo.description}`;
+        badgeElement.innerText = badgeInfo.icon;
+        badgeGrid.appendChild(badgeElement);
+    }
+}
+
+async function checkAndAwardBadges(studentId, kelas, subject) {
+    const today = getTodayDate();
+    const { data: lessonAttendances, error } = await db.from('attendance_lesson').select('*').eq('date', today);
+    
+    const subjectAttendance = lessonAttendances.filter(d => d.subject === subject);
+    if (subjectAttendance.length === 1) {
+        await awardBadge(studentId, 'SI_PALING_GERCEP');
+    }
+
+    const scheduleToday = schedule[kelas] || [];
+    const myAttendancesToday = lessonAttendances.filter(d => d.student_id === studentId);
+    if (scheduleToday.length > 0 && myAttendancesToday.length === scheduleToday.length) {
+        await awardBadge(studentId, 'RAJIN_PANGKAL_PANDAI');
+    }
+}
+
+async function awardBadge(studentId, badgeKey) {
+    const { data: profile, error } = await db.from('profiles').select('achievements').eq('user_id', studentId).single();
+    if (profile && !profile.achievements.includes(badgeKey)) {
+        const updatedBadges = [...profile.achievements, badgeKey];
+        await db.from('profiles').update({ achievements: updatedBadges }).eq('user_id', studentId);
+        
+        if (currentUser && currentUser.user_id === studentId) {
+            currentUser.achievements = updatedBadges;
+            const popup = document.createElement('div');
+            popup.className = 'badge-popup';
+            popup.innerHTML = `🎉 Lencana Baru Diraih: <strong>${badges[badgeKey].title}</strong>`;
+            document.getElementById('badge-popup-container').appendChild(popup);
+            setTimeout(() => popup.remove(), 4000);
+            renderStudentBadges();
+        }
+    }
+}
+
+
+// --- FUNGSI TUGAS (TASK) ---
+async function createTask() {
+    const title = document.getElementById('task-title').value;
+    const description = document.getElementById('task-desc').value;
+    const className = document.getElementById('task-class-select').value;
+    const dueDate = document.getElementById('task-due-date').value;
+    if (!title || !description || !className || !dueDate) { alert('Semua kolom harus diisi!'); return; }
+    
+    const { error } = await db.from('tasks').insert({ teacher_name: currentUser.name, title, description, class_name: className, due_date: dueDate });
+    if (!error) {
+        alert('Tugas berhasil dibuat!');
+        document.getElementById('task-title').value = '';
+        document.getElementById('task-desc').value = '';
+        renderTeacherTasks();
+    }
+}
+
+async function renderTeacherTasks() {
+    const { data: tasks, error } = await db.from('tasks').select('*, submissions(*)').eq('teacher_name', currentUser.name);
+    const tbody = document.querySelector('#teacher-tasks-table tbody');
+    tbody.innerHTML = '';
+    tasks.forEach(task => {
+        const totalStudents = (appData.students[task.class_name] || []).length;
+        tbody.innerHTML += `<tr><td>${task.title}</td><td>${task.class_name}</td><td>${task.due_date}</td><td>${task.submissions.length}/${totalStudents}</td><td><button onclick="viewSubmissions(${task.id})">Lihat</button></td></tr>`;
+    });
+}
+
+async function renderStudentTasks() {
+    const { data: tasks, error } = await db.from('tasks').select('*, submissions(*)').eq('class_name', currentUser.kelas);
+    const grid = document.getElementById('student-tasks-grid');
+    grid.innerHTML = '';
+    if (tasks.length === 0) { grid.innerHTML = '<p>Hore, tidak ada tugas baru untuk saat ini!</p>'; return; }
+
+    tasks.forEach(task => {
+        const mySubmission = task.submissions.find(s => s.student_id === currentUser.user_id);
+        const isSubmitted = !!mySubmission;
+        const card = document.createElement('div');
+        card.className = `task-card ${isSubmitted ? 'submitted' : ''}`;
+        card.style.borderColor = isSubmitted ? 'var(--success-color)' : 'var(--primary-color-start)';
+        card.innerHTML = `<div class="card-content"><h3>${task.title}</h3><p><strong>Dari:</strong> ${task.teacher_name}</p><p><strong>Tenggat:</strong> ${new Date(task.due_date).toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</p><button class="btn-task ${isSubmitted ? 'submitted' : ''}" ${isSubmitted ? 'disabled' : ''} onclick="openSubmissionModal(${task.id})">${isSubmitted ? '✔ Sudah Dikumpulkan' : 'Kumpulkan Tugas'}</button></div>`;
+        grid.appendChild(card);
+    });
+}
+
+async function openSubmissionModal(taskId) {
+    const { data: task, error } = await db.from('tasks').select('*').eq('id', taskId).single();
+    if (!task) return;
+    document.getElementById('submission-modal-title').innerText = task.title;
+    document.getElementById('submission-modal-due').innerText = task.due_date;
+    document.getElementById('submission-modal-desc').innerText = task.description;
+    document.getElementById('submission-modal-btn').onclick = () => handleFileSubmit(taskId);
+    document.getElementById('submission-modal').style.display = 'flex';
+}
+
+function handleFileSubmit(taskId) {
+    const fileInput = document.getElementById('submission-file');
+    const note = document.getElementById('submission-note').value;
+    if (fileInput.files.length === 0) { alert('Silakan pilih file untuk diunggah!'); return; }
+    const file = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onloadend = async () => {
+        await db.from('submissions').delete().match({ task_id: taskId, student_id: currentUser.user_id });
+        const { error } = await db.from('submissions').insert({
+            task_id: taskId, student_id: currentUser.user_id, student_name: currentUser.name,
+            file_name: file.name, file_data: reader.result, note
+        });
+        if (!error) {
+            alert('Tugas berhasil dikumpulkan!');
+            closeModal();
+            renderStudentTasks();
+        }
+    };
+    reader.readAsDataURL(file);
+}
+
+// --- FUNGSI RENDER LAINNYA & UTILITAS ---
+// FIX: Mengganti blok minified dengan kode yang benar dan rapi
+function setupHTMLContent() {
+    document.getElementById("admin-dashboard").innerHTML = `<div class="container"><header class="app-header"><div class="school-info"><h1>Dashboard Admin</h1></div><div class="user-info"><p id="admin-name-display"></p><button class="btn-logout" onclick="logout()">Logout</button></div></header><div class="tabs"><button class="tab-button active" onclick="switchAdminTab(event, 'admin-siswa')">Absensi Pelajaran</button><button class="tab-button" onclick="switchAdminTab(event, 'admin-harian-siswa')">Absensi Harian Siswa</button><button class="tab-button" onclick="switchAdminTab(event, 'admin-guru')">Absensi Guru</button><button class="tab-button" onclick="switchAdminTab(event, 'admin-rekap')">Rekapitulasi</button><button class="tab-button" onclick="switchAdminTab(event, 'admin-manage')">Manajemen Pengguna</button></div><div id="admin-siswa" class="tab-content active"><div class="controls"><div class="control-group"><label>Kelas:</label><select id="admin-kelas-select"></select></div><div class="control-group"><label>Tanggal:</label><input type="date" id="admin-tanggal-select"></div><div class="control-group"><label>Pelajaran:</label><select id="admin-pelajaran-select"></select></div></div><table id="admin-siswa-table"><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Keterangan</th><th>Bukti Foto</th></tr></thead><tbody></tbody></table></div><div id="admin-harian-siswa" class="tab-content"><div class="controls"><div class="control-group"><label>Kelas:</label><select id="admin-harian-siswa-kelas-select"></select></div><div class="control-group"><label>Tanggal:</label><input type="date" id="admin-harian-siswa-tanggal-select"></div></div><table id="admin-harian-siswa-table"><thead><tr><th>Nama</th><th>Kelas</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Foto Masuk</th></tr></thead><tbody id="admin-harian-siswa-tbody"></tbody></table></div><div id="admin-guru" class="tab-content"><div class="controls"><div class="control-group"><label>Tanggal:</label><input type="date" id="admin-guru-tanggal-select"></div></div><table id="admin-guru-table"><thead><tr><th>Nama Guru</th><th>Status</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Bukti Foto</th></tr></thead><tbody></tbody></table></div><div id="admin-rekap" class="tab-content"><h3>Rekapitulasi Kehadiran Siswa</h3><div class="controls"><div class="control-group"><label>Kelas:</label><select id="rekap-kelas-select"></select></div><div class="control-group"><label>Tanggal:</label><input type="date" id="rekap-tanggal-select"></div></div><div style="width:100%;max-width:400px;margin:2rem auto"><canvas id="rekap-chart"></canvas></div></div><div id="admin-manage" class="tab-content"><div class="management-section"><h3>Manajemen Siswa <button onclick="openUserModal('student')">Tambah Siswa</button></h3><table><thead><tr><th>Nama</th><th>Username</th><th>Kelas</th><th>Aksi</th></tr></thead><tbody id="admin-manage-students"></tbody></table></div><div class="management-section"><h3>Manajemen Guru <button onclick="openUserModal('teacher')">Tambah Guru</button></h3><table><thead><tr><th>Nama</th><th>Username</th><th>Aksi</th></tr></thead><tbody id="admin-manage-teachers"></tbody></table></div></div></div>`;
+    document.getElementById("teacher-dashboard").innerHTML = `<div class="container"><header class="app-header"><div class="school-info"><h1>Dashboard Guru</h1></div><div class="user-info"><p id="teacher-name-display"></p><button class="btn-logout" onclick="logout()">Logout</button></div></header><div class="tabs"><button class="tab-button active" onclick="switchTeacherTab(event, 'teacher-daily')">Absensi Harian</button><button class="tab-button" onclick="switchTeacherTab(event, 'teacher-class')">Absensi Kelas</button><button class="tab-button" onclick="switchTeacherTab(event, 'teacher-tasks')">Tugas & Pengumuman</button></div><div id="teacher-daily" class="tab-content active"><div class="teacher-attendance-card"><h3>Absensi Harian Anda</h3><p>Tanggal: <span id="teacher-current-date"></span></p><div id="teacher-check-in-status"></div><button class="login-btn" onclick="openAttendanceModal('Guru-Masuk')">Lakukan Absensi Harian</button></div></div><div id="teacher-class" class="tab-content"><div class="controls"><div class="control-group"><label>Kelas:</label><select id="teacher-kelas-select"></select></div><div class="control-group"><label>Pelajaran:</label><select id="teacher-pelajaran-select"></select></div></div><table id="teacher-siswa-table"><thead><tr><th>No</th><th>Nama</th><th>Status</th><th>Keterangan</th><th>Bukti Foto</th></tr></thead><tbody></tbody></table></div><div id="teacher-tasks" class="tab-content"><div class="form-card"><h3>Buat Tugas Baru</h3><input type="text" id="task-title" placeholder="Judul Tugas"><textarea id="task-desc" rows="4" placeholder="Deskripsi Tugas..."></textarea><div class="controls" style="flex-direction:column;align-items:stretch;gap:1rem"><div class="control-group"><label for="task-class-select">Kelas:</label><select id="task-class-select"></select></div><div class="control-group"><label for="task-due-date">Tenggat:</label><input type="date" id="task-due-date"></div></div><button class="login-btn" onclick="createTask()">Buat Tugas</button></div><h3>Daftar Tugas Aktif</h3><table id="teacher-tasks-table"><thead><tr><th>Judul</th><th>Kelas</th><th>Tenggat</th><th>Terkumpul</th><th>Aksi</th></tr></thead><tbody></tbody></table></div></div>`;
+    document.getElementById("attendance-modal").innerHTML = `<div class="modal-content"><h3 id="modal-title">Form Absensi</h3><select id="modal-status"></select><div id="modal-photo-section"><label for="modal-photo">Bukti Foto</label><input type="file" id="modal-photo" accept="image/*"><img id="photo-preview" src="#" alt="Preview"></div><textarea id="modal-keterangan" rows="3" placeholder="Tulis keterangan..."></textarea><div class="modal-buttons"><button onclick="closeModal()">Batal</button><button id="modal-submit-btn" class="login-btn">Kirim</button></div></div>`;
+    document.getElementById("photo-viewer-modal").innerHTML = `<div class="modal-content" style="text-align:center;"><img id="full-photo-proof" src="#" style="max-width:100%; max-height: 80vh;"><button onclick="closeModal()" style="margin-top:1rem;">Tutup</button></div>`;
+    document.getElementById("user-modal").innerHTML = `<div class="modal-content"><h3 id="user-modal-title"></h3><input type="text" id="user-name" placeholder="Nama Lengkap"><input type="text" id="user-username" placeholder="Username"><div id="student-fields"><label>Kelas:</label><select id="user-kelas"><option>XII-E</option><option>X-A</option><option>XI-B</option></select></div><div class="modal-buttons"><button onclick="closeModal()">Batal</button><button id="user-modal-submit" class="login-btn">Simpan</button></div></div>`;
+    document.getElementById("submission-modal").innerHTML = `<div class="modal-content"><h3 id="submission-modal-title"></h3><p><strong>Tenggat:</strong> <span id="submission-modal-due"></span></p><p id="submission-modal-desc"></p><hr><label for="submission-file">Upload File Tugas:</label><input type="file" id="submission-file"><textarea id="submission-note" rows="3" placeholder="Tulis catatan..."></textarea><div class="modal-buttons"><button onclick="closeModal()">Batal</button><button id="submission-modal-btn" class="login-btn">Kirim Tugas</button></div></div>`;
+    document.getElementById("submissions-viewer-modal").innerHTML = `<div class="modal-content" style="max-width: 700px;"><h3 id="submissions-viewer-title"></h3><table><thead><tr><th>Nama Siswa</th><th>Status</th><th>File</th></tr></thead><tbody id="submissions-viewer-tbody"></tbody></table><div class="modal-buttons"><button onclick="closeModal()">Tutup</button></div></div>`;
+}
+function closeModal() { document.querySelectorAll(".modal").forEach(m => m.style.display = "none") }
+function getTodayDate() { return (new Date).toISOString().split("T")[0] }
+function switchAdminTab(e, t) { document.querySelectorAll("#admin-dashboard .tab-content").forEach(t => t.classList.remove("active")), document.querySelectorAll("#admin-dashboard .tab-button").forEach(t => t.classList.remove("active")), document.getElementById(t).classList.add("active"), e.currentTarget.classList.add("active"), "admin-rekap" === t && renderRekapChart(), "admin-manage" === t && populateUserManagementTable(), "admin-harian-siswa" === t && renderAdminSiswaHarianTable() }
+function switchRole(e) { activeRole = e, document.querySelectorAll(".role-btn").forEach(e => e.classList.remove("active")), document.getElementById(`role-${e.toLowerCase()}`).classList.add("active") }
+async function renderTeacherDailyAttendance() { const e = document.getElementById("teacher-check-in-status"); let { data: t, error: a } = await db.from("attendance_daily_teacher").select("*").eq("teacher_id", currentUser.user_id).eq("date", getTodayDate()).single(); t ? e.innerHTML = `Absen Masuk: <strong>${t.check_in_time ? (new Date(t.check_in_time)).toLocaleTimeString("id-ID") : "-"}</strong> | Absen Pulang: <strong>${t.check_out_time ? (new Date(t.check_out_time)).toLocaleTimeString("id-ID") : "-"}</strong>` : e.innerHTML = "Anda belum melakukan absensi hari ini." }
+async function populateTeacherFilters() { const e = document.getElementById("teacher-kelas-select"), t = document.getElementById("teacher-pelajaran-select"); e.innerHTML = "", t.innerHTML = "", Object.keys(schedule).forEach(t => { schedule[t].filter(e => e.teacher === currentUser.name).length > 0 && e.add(new Option(t, t)) }); const a = e.value; a && (schedule[a] || []).filter(e => e.teacher === currentUser.name).forEach(e => { t.add(new Option(e.subject, e.subject)) }), await renderTeacherSiswaTable() }
+async function renderTeacherSiswaTable() { const e = document.getElementById("teacher-kelas-select").value, t = document.getElementById("teacher-pelajaran-select").value, a = document.querySelector("#teacher-siswa-table tbody"); if (a.innerHTML = "", !e || !t) return; const n = appData.students[e] || [], { data: o, error: d } = await db.from("attendance_lesson").select("*").eq("date", getTodayDate()).eq("subject", t); n.forEach((e, d) => { const i = o.find(t => t.student_id === e.user_id), l = i ? i.status : "Belum Absen", s = i ? i.keterangan : "-", r = i && i.photo ? `<img src="${i.photo}" class="photo-proof" onclick="viewPhoto('${i.photo}')">` : "-"; a.innerHTML += `<tr><td>${d + 1}</td><td>${e.name}</td><td>${l}</td><td>${s}</td><td>${r}</td></tr>` }) }
+async function renderAdminGuruTable() { const e = document.getElementById("admin-guru-tanggal-select").value, t = document.querySelector("#admin-guru-table tbody"); t.innerHTML = ""; const { data: a, error: n } = await db.from("attendance_daily_teacher").select("*").eq("date", e); appData.teachers.forEach(e => { const n = a.find(t => t.teacher_id === e.user_id), o = n ? n.status : "Belum Absen", d = n ? n.check_in_time ? (new Date(n.check_in_time)).toLocaleTimeString("id-ID") : "-" : "-", i = n ? n.check_out_time ? (new Date(n.check_out_time)).toLocaleTimeString("id-ID") : "-" : "-", l = n && n.photo ? `<img src="${n.photo}" class="photo-proof" onclick="viewPhoto('${n.photo}')">` : "-"; t.innerHTML += `<tr><td>${e.name}</td><td>${o}</td><td>${d}</td><td>${i}</td><td>${l}</td></tr>` }) }
+async function renderAdminSiswaTable() { const e = document.getElementById("admin-kelas-select").value, t = document.getElementById("admin-tanggal-select").value, a = document.getElementById("admin-pelajaran-select").value, n = document.querySelector("#admin-siswa-table tbody"); if (n.innerHTML = "", !e || !a) return; const o = appData.students[e] || [], { data: d, error: i } = await db.from("attendance_lesson").select("*").eq("date", t).eq("subject", a); o.forEach((e, t) => { const i = d.find(t => t.student_id === e.user_id), l = i ? i.status : "Belum Absen", s = i ? i.keterangan : "-", r = i && i.photo ? `<img src="${i.photo}" class="photo-proof" onclick="viewPhoto('${i.photo}')">` : "-"; n.innerHTML += `<tr><td>${t + 1}</td><td>${e.name}</td><td>${l}</td><td>${s}</td><td>${r}</td></tr>` }) }
+async function renderAdminSiswaHarianTable() { const e = document.getElementById("admin-harian-siswa-tanggal-select").value, t = document.getElementById("admin-harian-siswa-kelas-select").value, a = document.querySelector("#admin-harian-siswa-table tbody"); a.innerHTML = ""; let { data: n, error: o } = await db.from("attendance_daily_student").select("*, profiles(name)").eq("date", e); "semua" !== t && (n = n.filter(e => e.class_name === t)), n.forEach(e => { a.innerHTML += `<tr><td>${e.profiles.name}</td><td>${e.class_name}</td><td>${e.check_in_time ? (new Date(e.check_in_time)).toLocaleTimeString("id-ID") : "-"}</td><td>${e.check_out_time ? (new Date(e.check_out_time)).toLocaleTimeString("id-ID") : "-"}</td><td>${e.check_in_photo ? `<img src="${e.check_in_photo}" class="photo-proof" onclick="viewPhoto('${e.check_in_photo}')">` : "-"}</td></tr>` }) }
+async function populateAdminFilters() { const e = document.getElementById("admin-kelas-select"), t = document.getElementById("admin-pelajaran-select"), a = document.getElementById("admin-harian-siswa-kelas-select"); if (0 === e.options.length) { a.innerHTML = '<option value="semua">Semua Kelas</option>', Object.keys(appData.students).forEach(t => { e.add(new Option(t, t)), a.add(new Option(t, t)) }) } const n = e.value; t.innerHTML = "", (schedule[n] || []).forEach(e => { t.add(new Option(e.subject, e.subject)) }), await renderAdminSiswaTable() }
+async function populateUserManagementTable() { const e = document.querySelector("#admin-manage-students"), t = document.querySelector("#admin-manage-teachers"); e.innerHTML = "", t.innerHTML = "", Object.keys(appData.students).forEach(t => { appData.students[t].forEach(a => { e.innerHTML += `<tr><td>${a.name}</td><td>${a.username}</td><td>${t}</td><td><button onclick="openUserModal('student', '${t}', '${a.id}')">Edit</button><button onclick="deleteUser('student', '${t}', '${a.id}')">Hapus</button></td></tr>` }) }), appData.teachers.forEach(e => { t.innerHTML += `<tr><td>${e.name}</td><td>${e.username}</td><td><button onclick="openUserModal('teacher', null, '${e.id}')">Edit</button><button onclick="deleteUser('teacher', null, '${e.id}')">Hapus</button></td></tr>` }) }
+async function openUserModal(e, t, a = null) { document.getElementById("user-modal").style.display = "flex", document.getElementById("user-modal-title").innerText = a ? `Edit ${e}` : `Tambah ${e}`; const n = document.getElementById("student-fields"), o = document.getElementById("user-name"), d = document.getElementById("user-username"), i = document.getElementById("user-kelas"); if ("student" === e) { n.style.display = "block"; if (a) { const e = Object.values(appData.students).flat().find(e => e.id === a); o.value = e.name, d.value = e.username, i.value = e.class_name } else o.value = "", d.value = "", i.value = "XII-E" } else { n.style.display = "none"; if (a) { const e = appData.teachers.find(e => e.id === a); o.value = e.name, d.value = e.username } else o.value = "", d.value = "" } document.getElementById("user-modal-submit").onclick = () => saveUser(e, t, a) }
+async function saveUser(e, t, a) { const n = document.getElementById("user-name").value, o = document.getElementById("user-username").value; if (!n || !o) return void alert("Nama dan Username tidak boleh kosong!"); if ("student" === e) { const d = document.getElementById("user-kelas").value; if (a) { let e = Object.values(appData.students).flat().find(e => e.id === a); const { error: i } = await db.from("profiles").update({ name: n, username: o, class_name: d }).eq("id", a); if (!i) { e.name = n, e.username = o, e.class_name = d; if (t !== d) { appData.students[t] = appData.students[t].filter(e => e.id !== a), appData.students[d] || (appData.students[d] = []), appData.students[d].push(e) } } } else { const { data: e, error: t } = await db.from("profiles").insert({ name: n, username: o, password: "siswa", role: "Siswa", class_name: d, achievements: [] }).select().single(); t || (appData.students[d] || (appData.students[d] = []), appData.students[d].push(e)) } } else if (a) { const { error: e } = await db.from("profiles").update({ name: n, username: o }).eq("id", a); if (!e) { let e = appData.teachers.find(e => e.id === a); e.name = n, e.username = o } } else { const { data: e, error: t } = await db.from("profiles").insert({ name: n, username: o, password: "guru", role: "Guru" }).select().single(); t || appData.teachers.push(e) } populateUserManagementTable(), closeModal() }
+async function deleteUser(e, t, a) { if (!confirm("Apakah Anda yakin ingin menghapus pengguna ini?")) return; const { error: n } = await db.from("profiles").delete().eq("id", a); n || ("student" === e ? appData.students[t] = appData.students[t].filter(e => e.id !== a) : appData.teachers = appData.teachers.filter(e => e.id !== a), populateUserManagementTable()) }
+async function viewSubmissions(e) { const { data: t, error: a } = await db.from("tasks").select("*, submissions(*)").eq("id", e).single(); if (!t) return; const n = document.getElementById("submissions-viewer-modal"); document.getElementById("submissions-viewer-title").innerText = `Pengumpulan Tugas: ${t.title}`; const o = document.getElementById("submissions-viewer-tbody"); o.innerHTML = ""; const d = appData.students[t.class_name] || []; d.forEach(e => { const a = t.submissions.find(t => t.student_id === e.user_id), n = a ? "Sudah Mengumpulkan" : "Belum", d = a ? `<a href="${a.file_data}" download="${a.file_name}">${a.file_name}</a>` : "-"; o.innerHTML += `<tr><td>${e.name}</td><td>${n}</td><td>${d}</td></tr>` }), n.style.display = "flex" }
+function openAttendanceModal(e, t = null) { attendancePayload = { role: e, subject: t }; const a = document.getElementById("attendance-modal"), n = document.getElementById("modal-photo-section"), o = document.getElementById("modal-status"), d = document.getElementById("modal-keterangan"); let i = ""; n.style.display = "none", o.style.display = "none", d.style.display = "none", "Pelajaran" === e ? (i = `Absen Pelajaran: ${t}`, o.style.display = "block", d.style.display = "block", o.innerHTML = '<option value="Hadir">Hadir</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option><option value="Dispen">Dispen</option>', o.onchange = () => { n.style.display = "Hadir" === o.value ? "block" : "none" }, o.dispatchEvent(new Event("change"))) : e.startsWith("Guru") ? (i = "Absensi Harian Guru", o.style.display = "block", o.innerHTML = '<option value="Hadir-Masuk">Hadir (Masuk)</option><option value="Hadir-Pulang">Hadir (Pulang)</option><option value="Izin">Izin</option><option value="Sakit">Sakit</option>', o.onchange = () => { n.style.display = "Hadir-Masuk" === o.value ? "block" : "none" }, o.dispatchEvent(new Event("change"))) : "Harian-Siswa-Masuk" === e ? (i = "Absensi Masuk Harian", n.style.display = "block") : "Harian-Siswa-Pulang" === e && (i = "Absensi Pulang Harian"), document.getElementById("modal-title").innerText = i, document.getElementById("modal-submit-btn").onclick = submitAttendance; const l = document.getElementById("modal-photo"); l.value = "", document.getElementById("photo-preview").style.display = "none", l.onchange = e => { if (e.target.files && e.target.files[0]) { const t = new FileReader; t.onload = e => { document.getElementById("photo-preview").src = e.target.result, document.getElementById("photo-preview").style.display = "block" }, t.readAsDataURL(e.target.files[0]) } }, a.style.display = "flex" }
+function viewPhoto(e) { document.getElementById("full-photo-proof").src = e, document.getElementById("photo-viewer-modal").style.display = "flex" }
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
